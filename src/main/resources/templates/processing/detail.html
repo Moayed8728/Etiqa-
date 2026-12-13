@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Payout review', 'processing', ~{::main})}">
+<main id="main-content" th:with="p=${detail.payout()},status=${p.status.name()}">
+    <a class="back-link" th:href="@{/processing}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Payout processing</a>
+    <div class="page-heading">
+        <div><h1>Payout review</h1><p class="ref" th:text="${p.reference}"></p></div>
+        <span th:replace="~{fragments/payout :: status(${p.status})}"></span>
+    </div>
+    <div class="detail-columns">
+        <div class="panel-stack">
+            <section th:replace="~{fragments/payout :: summary(${detail}, true)}"></section>
+            <section class="panel" th:if="${status == 'SUBMITTED'}">
+                <div class="panel-head"><h2>Eligibility review</h2></div>
+                <div class="panel-body action-group">
+                    <form th:action="@{/processing/{ref}/verify(ref=${p.reference})}" method="post">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" id="reviewed" name="reviewed" value="true" type="checkbox" required>
+                            <label class="form-check-label" for="reviewed">I reviewed the request details and any supporting evidence.</label>
+                        </div>
+                        <p class="muted">This review uses local policy records and manual evidence review.</p>
+                        <button class="btn btn-primary-action" type="submit"><i class="bi bi-check-lg" aria-hidden="true"></i> Verify eligibility</button>
+                    </form>
+                    <form th:action="@{/processing/{ref}/reject(ref=${p.reference})}" method="post"
+                          data-confirm="Reject this request and share your reason with the customer?">
+                        <label for="reason" class="form-label">Rejection reason</label>
+                        <textarea class="form-control mb-3" id="reason" name="reason" rows="2" maxlength="300" required></textarea>
+                        <button class="btn btn-outline-danger" type="submit">Reject request</button>
+                    </form>
+                </div>
+            </section>
+            <section class="panel" th:if="${status == 'VERIFIED'}">
+                <div class="panel-head"><h2>Approval</h2></div>
+                <div class="panel-body">
+                    <p>Submitting approval runs mandatory simulated compliance checks. A cleared request can then complete the local wallet payment.</p>
+                    <form th:action="@{/processing/{ref}/approve(ref=${p.reference})}" method="post"
+                          data-confirm="Run compliance screening and authorize a simulated wallet payment if all checks pass?">
+                        <button class="btn btn-primary-action" type="submit"><i class="bi bi-check-lg" aria-hidden="true"></i> Screen and approve</button>
+                        <a class="text-link action-link" th:href="@{/compliance/{ref}(ref=${p.reference})}">Review screening requirements</a>
+                    </form>
+                </div>
+            </section>
+            <section class="panel" th:if="${report != null or approval != null}">
+                <div class="panel-head"><h2>Decision records</h2></div>
+                <div class="panel-body">
+                    <dl class="detail-grid">
+                        <div th:if="${report != null}"><dt>Compliance result</dt><dd>
+                            <a class="text-link" th:href="@{/compliance/{ref}(ref=${p.reference})}"
+                               th:text="|${report.outcome.label} · View report|"></a>
+                        </dd></div>
+                        <div th:if="${approval != null}"><dt>Approved by</dt><dd th:text="${approval.reviewer.displayName}"></dd></div>
+                        <div th:if="${approval != null}"><dt>Approved on</dt><dd th:text="${@ui.date(approval.createdAt)}"></dd></div>
+                    </dl>
+                </div>
+            </section>
+        </div>
+        <div class="panel-stack">
+            <section th:replace="~{fragments/payout :: timeline(${detail.events()})}"></section>
+            <section class="panel">
+                <div class="panel-head"><h2>Staff audit trail</h2></div>
+                <div class="panel-body">
+                    <p th:if="${#lists.isEmpty(audit)}" class="muted mb-0">No audit events recorded.</p>
+                    <ul class="audit-list" th:unless="${#lists.isEmpty(audit)}">
+                        <li th:each="event : ${audit}">
+                            <strong th:text="${#strings.replace(event.action, '_', ' ')}"></strong>
+                            <p th:text="${event.message}"></p>
+                            <small th:text="|${event.actor.displayName} · ${@ui.date(event.createdAt)}|"></small>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</html>

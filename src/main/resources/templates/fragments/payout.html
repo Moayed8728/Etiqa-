@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<span class="status-pill" th:fragment="status(status)" th:classappend="|tone-${status.tone}|">
+    <span class="status-dot" aria-hidden="true"></span><span th:text="${status.label}"></span>
+</span>
+<div th:fragment="payoutTable(rows, staff)" th:unless="${#lists.isEmpty(rows)}" class="table-responsive">
+    <table class="table data-table align-middle">
+        <thead><tr>
+            <th scope="col">Request</th>
+            <th scope="col" th:if="${staff}">Customer</th>
+            <th scope="col">Submitted</th><th scope="col">Amount</th><th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Details</span></th>
+        </tr></thead>
+        <tbody>
+        <tr th:each="p : ${rows}">
+            <td><strong th:text="${p.type.label}"></strong><small th:text="${p.externalReference}"></small></td>
+            <td th:if="${staff}" th:text="${p.customer.displayName}"></td>
+            <td class="text-nowrap" th:text="${@ui.date(p.createdAt)}"></td>
+            <td class="amount text-nowrap" th:text="${@ui.money(p.amount)}"></td>
+            <td><span th:replace="~{fragments/payout :: status(${p.status})}"></span></td>
+            <td class="text-end">
+                <a class="row-link" th:href="@{/{area}/{reference}(area=${staff ? 'processing' : 'payouts'},reference=${p.reference})}"
+                   th:attr="aria-label=|View request ${p.externalReference}|">
+                    View <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<section th:fragment="summary(detail, staff)" class="panel" th:with="p=${detail.payout()}">
+    <div class="panel-head"><h2>Request details</h2></div>
+    <div class="panel-body">
+        <dl class="detail-grid">
+            <div><dt>Payout type</dt><dd th:text="${p.type.label}"></dd></div>
+            <div><dt>Requested amount</dt><dd class="amount" th:text="${@ui.money(p.amount)}"></dd></div>
+            <div th:if="${staff}"><dt>Customer</dt><dd th:text="${p.customer.displayName}"></dd></div>
+            <div><dt>Policy</dt><dd th:text="|${p.policy.name} · ${p.policy.policyNumber}|"></dd></div>
+            <div><dt>Source reference</dt><dd th:text="${p.externalReference}"></dd></div>
+            <div><dt>Submitted on</dt><dd th:text="${@ui.date(p.createdAt)}"></dd></div>
+            <div th:if="${p.paymentReference != null}"><dt>Simulated payment reference</dt><dd class="ref" th:text="${p.paymentReference}"></dd></div>
+        </dl>
+        <div class="detail-block">
+            <h3>Customer notes</h3><p class="user-notes" th:text="${p.details}"></p>
+        </div>
+        <div class="detail-block">
+            <h3>Supporting evidence</h3>
+            <a th:if="${detail.filename() != null}" th:href="@{${evidencePath}}" class="text-link download-link">
+                <i class="bi bi-download" aria-hidden="true"></i> <span th:text="${detail.filename()}"></span>
+            </a>
+            <p th:unless="${detail.filename() != null}" class="muted mb-0">No document was attached.</p>
+        </div>
+    </div>
+</section>
+
+<section class="panel" th:fragment="timeline(events)">
+    <div class="panel-head"><h2>Status timeline</h2></div>
+    <ol class="timeline">
+        <li th:each="event : ${events}">
+            <span th:replace="~{fragments/payout :: status(${event.status})}"></span>
+            <p th:text="${event.message}"></p>
+            <time th:text="${@ui.date(event.createdAt)}"></time>
+        </li>
+    </ol>
+</section>
+</body>
+</html>

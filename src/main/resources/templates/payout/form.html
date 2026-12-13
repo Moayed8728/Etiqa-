@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('New payout request', 'payouts', ~{::main})}">
+<main id="main-content">
+    <a class="back-link" th:href="@{/payouts}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Payout requests</a>
+    <div class="page-heading">
+        <div><h1>New payout request</h1><p>Choose a policy, enter the payout details and attach evidence when required.</p></div>
+    </div>
+    <section class="panel form-panel">
+        <div class="panel-head"><h2>Request information</h2></div>
+        <div class="panel-body" th:if="${#lists.isEmpty(policies)}">
+            <div class="flash flash-error" role="alert">Your account has no policies eligible for payout.</div>
+            <a class="text-link" th:href="@{/payouts}">Return to payout requests</a>
+        </div>
+        <form th:unless="${#lists.isEmpty(policies)}" th:action="@{/payouts}" th:object="${payoutForm}"
+              method="post" enctype="multipart/form-data" class="panel-body">
+            <div class="flash flash-error" role="alert" th:if="${#fields.hasAnyErrors()}">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                <div th:if="${#fields.hasGlobalErrors()}"><p class="mb-0" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p></div>
+                <span th:unless="${#fields.hasGlobalErrors()}">Review the highlighted fields and try again.</span>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="policyId">Insurance or takaful policy</label>
+                    <select class="form-select" th:field="*{policyId}" required
+                            th:classappend="${#fields.hasErrors('policyId')} ? 'is-invalid'">
+                        <option value="">Choose a policy</option>
+                        <option th:each="p : ${policies}" th:value="${p.id}" th:text="|${p.name} · ${p.policyNumber}|"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{policyId}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="type">Payout type</label>
+                    <select class="form-select" th:field="*{type}" required
+                            th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'">
+                        <option value="">Choose a payout type</option>
+                        <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{type}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="externalReference">Refund, claim or reward reference</label>
+                    <input class="form-control" th:field="*{externalReference}" maxlength="80" required
+                           th:classappend="${#fields.hasErrors('externalReference')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{externalReference}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="amount">Requested amount</label>
+                    <div class="input-group has-validation">
+                        <span class="input-group-text">RM</span>
+                        <input class="form-control" th:field="*{amount}" type="number" min="0.01"
+                               max="9999999999999.99" step="0.01" inputmode="decimal" required
+                               th:classappend="${#fields.hasErrors('amount')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{amount}"></div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="details">Supporting details</label>
+                    <textarea class="form-control" th:field="*{details}" maxlength="500" rows="4" required
+                              th:classappend="${#fields.hasErrors('details')} ? 'is-invalid'"
+                              placeholder="Describe the refund, claim, or confirmed surplus or reward."></textarea>
+                    <div class="invalid-feedback" th:errors="*{details}"></div>
+                </div>
+                <div class="col-12" id="reward-option">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" th:field="*{rewardConfirmed}">
+                        <label class="form-check-label" for="rewardConfirmed1">I confirm the surplus or reward details.</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="evidence">Supporting evidence</label>
+                    <input class="form-control" id="evidence" name="evidence" type="file"
+                           accept=".pdf,.jpg,.jpeg,.png" aria-describedby="evidence-help">
+                    <div class="form-text" id="evidence-help">Required for claims. PDF, JPG or PNG, up to 2 MB.</div>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-outline-dark" th:href="@{/payouts}">Cancel</a>
+                <button class="btn btn-primary-action" type="submit">Submit request <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            </div>
+        </form>
+    </section>
+</main>
+</html>

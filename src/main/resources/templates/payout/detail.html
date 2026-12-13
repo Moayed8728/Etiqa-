@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Payout request details', 'payouts', ~{::main})}">
+<main id="main-content" th:with="p=${detail.payout()}">
+    <a class="back-link" th:href="@{/payouts}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Payout requests</a>
+    <div class="page-heading">
+        <div><h1>Payout request details</h1><p class="ref" th:text="${p.reference}"></p></div>
+        <span th:replace="~{fragments/payout :: status(${p.status})}"></span>
+    </div>
+    <div class="detail-columns">
+        <div>
+            <div class="payment-notice" th:if="${p.completedAt != null}">
+                <span class="icon-tile mint"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+                <div><strong>Payment received</strong><small th:text="|${@ui.money(p.amount)} was credited to your wallet.|"></small></div>
+                <a class="text-link" th:href="@{/wallet}">View wallet</a>
+            </div>
+            <section th:replace="~{fragments/payout :: summary(${detail}, false)}"></section>
+        </div>
+        <section th:replace="~{fragments/payout :: timeline(${detail.events()})}"></section>
+    </div>
+</main>
+</html>

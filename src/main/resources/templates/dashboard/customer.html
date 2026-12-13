@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Overview', 'dashboard', ~{::main})}">
+<main id="main-content">
+    <div class="page-heading">
+        <div>
+            <h1 th:text="|Welcome, ${#strings.substringBefore(viewer.displayName() + ' ', ' ')}|"></h1>
+            <p>Manage your payout requests and eMoney wallet.</p>
+        </div>
+        <a class="btn btn-primary-action" th:href="@{/payouts/new}"><i class="bi bi-plus-lg" aria-hidden="true"></i> New payout request</a>
+    </div>
+    <div class="overview-grid">
+        <section class="balance-card">
+            <div class="balance-label"><i class="bi bi-wallet2" aria-hidden="true"></i><span>Available wallet balance</span></div>
+            <strong class="balance-value" th:text="${wallet != null ? @ui.money(wallet.balance) : 'Unavailable'}"></strong>
+            <a th:href="@{/wallet}" class="balance-link">View wallet <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </section>
+        <section class="stat-card"><span class="icon-tile yellow"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            <strong th:text="${inReview}"></strong><span>Requests in progress</span>
+        </section>
+        <section class="stat-card"><span class="icon-tile mint"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <strong th:text="${completed}"></strong><span>Completed payouts</span>
+        </section>
+    </div>
+    <aside th:if="${latestPayment != null}" class="payment-notice" aria-label="Latest payment notification">
+        <span class="icon-tile mint"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+        <div>
+            <strong th:text="|${@ui.money(latestPayment.amount)} credited to your wallet|"></strong>
+            <small th:text="|Latest payout · ${@ui.date(latestPayment.completedAt)}|"></small>
+        </div>
+        <a class="text-link" th:href="@{/payouts/{ref}(ref=${latestPayment.reference})}">Details <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </aside>
+    <section class="panel">
+        <div class="panel-head"><h2>Recent payout requests</h2>
+            <a class="text-link" th:href="@{/payouts}">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div th:replace="~{fragments/payout :: payoutTable(${rows}, false)}"></div>
+        <div th:if="${#lists.isEmpty(rows)}" class="empty"><i class="bi bi-inbox" aria-hidden="true"></i><p>No payout requests yet.</p></div>
+    </section>
+</main>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('eMoney wallet', 'wallet', ~{::main})}">
+<main id="main-content">
+    <div class="page-heading"><div><h1>eMoney wallet</h1><p>View your available balance and incoming payout transactions.</p></div></div>
+    <div class="wallet-grid">
+        <section class="balance-card">
+            <div class="balance-label"><i class="bi bi-wallet2" aria-hidden="true"></i><span>Available balance</span></div>
+            <strong class="balance-value" th:text="${wallet != null ? @ui.money(wallet.balance) : 'Unavailable'}"></strong>
+            <small th:if="${wallet != null}" th:text="|Updated ${@ui.date(wallet.updatedAt)}|"></small>
+            <small th:unless="${wallet != null}">Your balance could not be retrieved.</small>
+        </section>
+        <section class="panel wallet-future">
+            <div class="panel-head"><h2>Wallet actions</h2></div>
+            <div class="future-row"><i class="bi bi-bank" aria-hidden="true"></i><span>Withdraw to bank</span><span class="future-label">Under development</span></div>
+            <div class="future-row"><i class="bi bi-shield-plus" aria-hidden="true"></i><span>Reinvest into policy</span><span class="future-label">Under development</span></div>
+        </section>
+    </div>
+    <section class="panel">
+        <div class="panel-head"><h2>Transaction history</h2></div>
+        <div class="empty" th:if="${#lists.isEmpty(transactions)}"><i class="bi bi-receipt" aria-hidden="true"></i><p>No wallet transactions yet.</p></div>
+        <div class="table-responsive wallet-ledger" th:unless="${#lists.isEmpty(transactions)}">
+            <table class="table data-table align-middle">
+                <thead><tr><th scope="col">Transaction</th><th scope="col" class="ledger-date">Credited on</th><th scope="col">Amount</th><th scope="col" class="ledger-balance">Balance after</th><th scope="col"><span class="visually-hidden">Details</span></th></tr></thead>
+                <tbody><tr th:each="t : ${transactions}">
+                    <td>
+                        <span class="wallet-entry"><span class="icon-tile mint"><i class="bi bi-arrow-down-left" aria-hidden="true"></i></span>
+                            <span><strong>Payout credit</strong><small class="ref" th:text="${t.reference}"></small></span>
+                        </span>
+                    </td>
+                    <td class="ledger-date text-nowrap" th:text="${@ui.date(t.createdAt)}"></td>
+                    <td class="credit text-nowrap" th:text="|+ ${@ui.money(t.amount)}|"></td>
+                    <td class="ledger-balance amount text-nowrap" th:text="${@ui.money(t.balanceAfter)}"></td>
+                    <td class="text-end"><a class="row-link" th:href="@{/wallet/transactions/{ref}(ref=${t.reference})}"
+                                            th:attr="aria-label=|View transaction ${t.reference}|">View <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</html>

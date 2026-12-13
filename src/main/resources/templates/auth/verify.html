@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/gate :: layout('Verify your sign-in', ~{::main})}">
+<main id="main-content" class="gate-form">
+    <span class="icon-tile yellow"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+    <h1>Verify your sign-in</h1>
+    <p class="subheading" th:if="${demo}">Check the local application console for the demo mailbox entry for your account.</p>
+    <p class="subheading" th:unless="${demo}">Enter the verification code sent to your registered email.</p>
+    <form th:action="@{/verify}" method="post" class="auth-form">
+        <div>
+            <label for="code" class="form-label">Six-digit code</label>
+            <input id="code" name="code" class="form-control otp" type="text" inputmode="numeric"
+                   autocomplete="one-time-code" required pattern="[0-9]{6}" minlength="6" maxlength="6"
+                   aria-describedby="code-help" autofocus>
+            <div id="code-help" class="form-text">The code expires in five minutes.</div>
+        </div>
+        <button type="submit" class="btn btn-primary-action w-100">Verify and sign in <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+    </form>
+    <a class="text-link" th:href="@{/login}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to sign in</a>
+</main>
+</html>

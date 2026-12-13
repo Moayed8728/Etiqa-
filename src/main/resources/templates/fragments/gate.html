@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
+<head th:replace="~{fragments/layout :: pageHead(${title})}"></head>
+<body class="gate">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="gate-main">
+    <header class="gate-header">
+        <div th:replace="~{fragments/navigation :: brand}"></div>
+        <span class="gate-tag"><i class="bi bi-mortarboard" aria-hidden="true"></i> UTM academic prototype</span>
+    </header>
+    <main th:replace="${content}"></main>
+    <footer class="gate-footer">SCSE3203 · Universiti Teknologi Malaysia</footer>
+</div>
+<aside class="gate-visual" aria-hidden="true">
+    <div class="gate-art">
+        <div class="art-card art-card-back"></div>
+        <div class="art-card art-card-front"><i class="bi bi-wallet2"></i><span></span><span></span></div>
+        <div class="art-confirm"><i class="bi bi-check-lg"></i></div>
+    </div>
+    <p>Track payouts and view your eMoney balance.</p>
+</aside>
+</body>
+</html>

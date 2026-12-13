@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Wallet transaction', 'wallet', ~{::main})}">
+<main id="main-content">
+    <a class="back-link" th:href="@{/wallet}"><i class="bi bi-arrow-left" aria-hidden="true"></i> eMoney wallet</a>
+    <div class="page-heading"><div><h1>Wallet transaction</h1><p class="ref" th:text="${transaction.reference}"></p></div></div>
+    <section class="panel form-panel">
+        <div class="panel-head"><h2>Payout credit</h2><span class="status-pill tone-positive">Completed</span></div>
+        <div class="panel-body">
+            <dl class="detail-grid">
+                <div><dt>Credited amount</dt><dd class="credit" th:text="|+ ${@ui.money(transaction.amount)}|"></dd></div>
+                <div><dt>Balance after credit</dt><dd th:text="${@ui.money(transaction.balanceAfter)}"></dd></div>
+                <div><dt>Credited on</dt><dd th:text="${@ui.date(transaction.createdAt)}"></dd></div>
+                <div><dt>Payout request</dt><dd><a class="text-link" th:href="@{/payouts/{ref}(ref=${transaction.payout.reference})}">View payout request</a></dd></div>
+            </dl>
+        </div>
+    </section>
+</main>
+</html>

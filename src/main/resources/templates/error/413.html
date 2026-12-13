@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/gate :: layout('Evidence file is too large', ~{::main})}">
+<main id="main-content" class="gate-form">
+    <span class="icon-tile rose"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></span>
+    <h1>Evidence file is too large</h1>
+    <p class="subheading">Choose a PDF, JPG or PNG of 2 MB or less and submit the form again.</p>
+    <a class="btn btn-primary-action" th:href="@{/payouts/new}">Return to payout form <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+</main>
+</html>

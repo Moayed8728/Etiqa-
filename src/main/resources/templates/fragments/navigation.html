@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<a class="brand" th:fragment="brand" th:href="@{/}">
+    <span class="brand-mark" aria-hidden="true">e<span>+</span></span>
+    <span><strong>Etiqa+</strong><small>eMoney Payouts</small></span>
+</a>
+
+<aside id="site-menu" class="sidebar" th:fragment="sidebar(section)">
+    <div th:replace="~{fragments/navigation :: brand}"></div>
+    <nav class="side-nav" aria-label="Main navigation">
+        <div th:if="${viewer != null and viewer.role().name() == 'CUSTOMER'}">
+            <p class="nav-group">Customer</p>
+            <a th:href="@{/dashboard}" th:classappend="${section == 'dashboard' ? 'active' : ''}"
+               th:attr="aria-current=${section == 'dashboard' ? 'page' : null}">
+                <i class="bi bi-grid-1x2" aria-hidden="true"></i> Overview
+            </a>
+            <a th:href="@{/payouts}" th:classappend="${section == 'payouts' ? 'active' : ''}"
+               th:attr="aria-current=${section == 'payouts' ? 'page' : null}">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Payout requests
+            </a>
+            <a th:href="@{/wallet}" th:classappend="${section == 'wallet' ? 'active' : ''}"
+               th:attr="aria-current=${section == 'wallet' ? 'page' : null}">
+                <i class="bi bi-wallet2" aria-hidden="true"></i> eMoney wallet
+            </a>
+        </div>
+        <div th:if="${viewer != null and viewer.role().name() == 'FINANCE'}">
+            <p class="nav-group">Claims / Finance</p>
+            <a th:href="@{/processing}" th:classappend="${section == 'processing' ? 'active' : ''}"
+               th:attr="aria-current=${section == 'processing' ? 'page' : null}">
+                <i class="bi bi-inboxes" aria-hidden="true"></i> Payout processing
+            </a>
+            <a th:href="@{/compliance}" th:classappend="${section == 'compliance' ? 'active' : ''}"
+               th:attr="aria-current=${section == 'compliance' ? 'page' : null}">
+                <i class="bi bi-shield-check" aria-hidden="true"></i> Compliance
+            </a>
+        </div>
+    </nav>
+    <div class="sidebar-bottom">
+        <div class="prototype-card">
+            <i class="bi bi-mortarboard" aria-hidden="true"></i>
+            <div><strong>Academic prototype</strong><small>SCSE3203 · UTM</small></div>
+        </div>
+        <form th:if="${viewer != null}" th:action="@{/logout}" method="post">
+            <button class="signout" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+        </form>
+    </div>
+</aside>
+
+<header class="topbar" th:fragment="header(title)">
+    <div class="d-flex align-items-center gap-3">
+        <button type="button" id="nav-toggle" class="menu-toggle" aria-controls="site-menu" aria-expanded="false">
+            <i class="bi bi-list" aria-hidden="true"></i><span class="visually-hidden">Toggle navigation</span>
+        </button>
+        <span class="topbar-title" th:text="${title}"></span>
+    </div>
+    <div class="profile" th:if="${viewer != null}">
+        <span class="avatar" aria-hidden="true" th:text="${#strings.substring(viewer.displayName(), 0, 1)}"></span>
+        <div><strong th:text="${viewer.displayName()}"></strong><small th:text="${viewer.role().label}"></small></div>
+    </div>
+</header>
+</body>
+</html>

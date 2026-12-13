@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Payout processing', 'processing', ~{::main})}">
+<main id="main-content">
+    <div class="page-heading"><div><h1>Payout processing</h1><p>Review eligibility, authorize payouts and follow the results.</p></div>
+        <a class="btn btn-outline-dark" th:href="@{/compliance}"><i class="bi bi-shield-check" aria-hidden="true"></i> Compliance</a>
+    </div>
+    <div class="overview-grid equal">
+        <section class="stat-card"><span class="icon-tile yellow"><i class="bi bi-inboxes" aria-hidden="true"></i></span>
+            <strong th:text="${pending}"></strong><span>Awaiting review or approval</span>
+        </section>
+        <section class="stat-card"><span class="icon-tile mint"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <strong th:text="${completed}"></strong><span>Completed approvals</span>
+        </section>
+        <section class="stat-card"><span class="icon-tile rose"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></span>
+            <strong th:text="${closed}"></strong><span>Rejected or flagged</span>
+        </section>
+    </div>
+    <section class="panel">
+        <div class="panel-head"><h2>Request queue</h2></div>
+        <form class="filter-bar" th:action="@{/processing}" method="get">
+            <div class="filter-search">
+                <label for="q" class="visually-hidden">Search by customer or reference</label>
+                <input type="search" id="q" name="q" class="form-control" maxlength="80" placeholder="Search by customer or reference" th:value="${q}">
+            </div>
+            <label for="view" class="visually-hidden">Queue filter</label>
+            <select id="view" name="view" class="form-select">
+                <option value="pending" th:selected="${view == 'pending'}">Pending requests</option>
+                <option value="completed" th:selected="${view == 'completed'}">Completed approvals</option>
+                <option value="closed" th:selected="${view == 'closed'}">Rejected or flagged</option>
+                <option value="all" th:selected="${view == 'all'}">All requests</option>
+            </select>
+            <button class="btn btn-outline-dark" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Filter</button>
+        </form>
+        <div th:replace="~{fragments/payout :: payoutTable(${rows}, true)}"></div>
+        <div class="empty" th:if="${#lists.isEmpty(rows)}"><i class="bi bi-inbox" aria-hidden="true"></i><p>No requests in this view.</p></div>
+    </section>
+</main>
+</html>

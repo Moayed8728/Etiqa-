@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Payout requests', 'payouts', ~{::main})}">
+<main id="main-content">
+    <div class="page-heading">
+        <div><h1>Payout requests</h1><p>Search your requests and check their latest status.</p></div>
+        <a class="btn btn-primary-action" th:href="@{/payouts/new}"><i class="bi bi-plus-lg" aria-hidden="true"></i> New payout request</a>
+    </div>
+    <section class="panel">
+        <form class="filter-bar" th:action="@{/payouts}" method="get">
+            <div class="filter-search">
+                <label for="q" class="visually-hidden">Search by type or reference</label>
+                <input id="q" name="q" class="form-control" type="search" maxlength="80" placeholder="Search by type or reference" th:value="${q}">
+            </div>
+            <label for="status" class="visually-hidden">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All statuses</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == selectedStatus}"></option>
+            </select>
+            <button class="btn btn-outline-dark" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Filter</button>
+            <a class="text-link" th:if="${!q.isBlank() or selectedStatus != null}" th:href="@{/payouts}">Clear</a>
+        </form>
+        <div th:replace="~{fragments/payout :: payoutTable(${rows}, false)}"></div>
+        <div class="empty" th:if="${#lists.isEmpty(rows)}"><i class="bi bi-inbox" aria-hidden="true"></i><p>No payout requests found.</p></div>
+    </section>
+</main>
+</html>

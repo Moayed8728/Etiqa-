@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Compliance', 'compliance', ~{::main})}">
+<main id="main-content">
+    <div class="page-heading"><div><h1>Compliance</h1><p>Review the screening queue and recorded decisions.</p></div></div>
+    <div class="flash flash-info" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i>
+        <span>Screening uses a fictional sanctions list and local limits of
+            <strong th:text="${@ui.money(dailyLimit)}"></strong> per day and <strong th:text="${@ui.money(monthlyLimit)}"></strong> per month.
+            Claims / Finance triggers screening from payout approval.</span>
+    </div>
+    <div class="panel-stack">
+        <section class="panel">
+            <div class="panel-head"><h2>Awaiting screening</h2><span class="count-label" th:text="${#lists.size(queue)}"></span></div>
+            <div class="empty" th:if="${#lists.isEmpty(queue)}"><i class="bi bi-shield-check" aria-hidden="true"></i><p>No verified requests awaiting screening.</p></div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(queue)}">
+                <table class="table data-table align-middle">
+                    <thead><tr><th scope="col">Request</th><th scope="col">Customer</th><th scope="col">Amount</th><th scope="col"><span class="visually-hidden">Details</span></th></tr></thead>
+                    <tbody><tr th:each="p : ${queue}">
+                        <td><strong th:text="${p.type.label}"></strong><small th:text="${p.externalReference}"></small></td>
+                        <td th:text="${p.customer.displayName}"></td><td class="amount" th:text="${@ui.money(p.amount)}"></td>
+                        <td class="text-end"><a class="row-link" th:href="@{/compliance/{ref}(ref=${p.reference})}">Review <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></td>
+                    </tr></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>Screening history</h2></div>
+            <form class="filter-bar" method="get" th:action="@{/compliance}">
+                <label for="outcome" class="visually-hidden">Screening outcome</label>
+                <select class="form-select" id="outcome" name="outcome">
+                    <option value="">All outcomes</option>
+                    <option th:each="o : ${outcomes}" th:value="${o}" th:text="${o.label}" th:selected="${o == filter}"></option>
+                </select>
+                <button class="btn btn-outline-dark" type="submit">Filter</button>
+            </form>
+            <div class="empty" th:if="${#lists.isEmpty(reports)}"><i class="bi bi-inbox" aria-hidden="true"></i><p>No screening reports in this view.</p></div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(reports)}">
+                <table class="table data-table align-middle">
+                    <thead><tr><th scope="col">Request</th><th scope="col">Customer</th><th scope="col">Screened</th><th scope="col">Outcome</th><th scope="col"><span class="visually-hidden">Report</span></th></tr></thead>
+                    <tbody><tr th:each="report : ${reports}">
+                        <td><strong th:text="${report.payout.type.label}"></strong><small th:text="${report.payout.externalReference}"></small></td>
+                        <td th:text="${report.payout.customer.displayName}"></td>
+                        <td class="text-nowrap" th:text="${@ui.date(report.createdAt)}"></td>
+                        <td><span th:replace="~{fragments/payout :: status(${report.outcome})}"></span></td>
+                        <td class="text-end"><a class="row-link" th:href="@{/compliance/{ref}(ref=${report.payout.reference})}">Report <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></td>
+                    </tr></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</html>

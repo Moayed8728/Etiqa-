@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="shell(title, section, content)">
+<head th:fragment="pageHead(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title th:text="|${title} · Etiqa+ eMoney|">Etiqa+ eMoney</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="workspace">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<aside th:replace="~{fragments/navigation :: sidebar(${section})}"></aside>
+<div class="workspace-body">
+    <header th:replace="~{fragments/navigation :: header(${title})}"></header>
+    <div class="page-container">
+        <div class="alerts" th:fragment="alerts">
+            <div class="flash flash-success" role="status" th:if="${notice}">
+                <i class="bi bi-check-circle" aria-hidden="true"></i><span th:text="${notice}"></span>
+            </div>
+            <div class="flash flash-error" role="alert" th:if="${error}">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span th:text="${error}"></span>
+            </div>
+        </div>
+        <main th:replace="${content}"></main>
+    </div>
+    <footer class="page-footer" th:fragment="siteFooter">
+        <span>Etiqa+ eMoney Payout System</span>
+        <span>UTM academic prototype · Fictional data</span>
+    </footer>
+</div>
+<dialog class="confirmation" id="confirmation" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Confirm action</h2>
+    <p data-confirm-message></p>
+    <form method="dialog" class="d-flex justify-content-end gap-2">
+        <button class="btn btn-outline-dark" value="cancel">Cancel</button>
+        <button class="btn btn-primary-action" value="proceed">Confirm</button>
+    </form>
+</dialog>
+<script defer th:src="@{/js/app.js}"></script>
+</body>
+</html>

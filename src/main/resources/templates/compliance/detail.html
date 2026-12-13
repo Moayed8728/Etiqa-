@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: shell('Screening details', 'compliance', ~{::main})}">
+<main id="main-content">
+    <a class="back-link" th:href="@{/compliance}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Compliance</a>
+    <div class="page-heading">
+        <div><h1>Screening details</h1><p class="ref" th:text="${report != null ? report.reference : payout.reference}"></p></div>
+        <a class="btn btn-outline-dark" th:href="@{/processing/{ref}(ref=${payout.reference})}">View payout review</a>
+    </div>
+    <section class="panel form-panel">
+        <div class="panel-head">
+            <h2>Simulated screening</h2>
+            <div th:if="${report != null}"><span th:replace="~{fragments/payout :: status(${report.outcome})}"></span></div>
+        </div>
+        <div class="panel-body">
+            <dl class="detail-grid">
+                <div><dt>Customer</dt><dd th:text="${payout.customer.displayName}"></dd></div>
+                <div><dt>Requested amount</dt><dd class="amount" th:text="${@ui.money(payout.amount)}"></dd></div>
+                <div><dt>Payout status</dt><dd th:text="${payout.status.label}"></dd></div>
+                <div th:if="${report != null}"><dt>Approval initiated by</dt><dd th:text="${report.reviewer.displayName}"></dd></div>
+                <div th:if="${report != null}"><dt>Screened on</dt><dd th:text="${@ui.date(report.createdAt)}"></dd></div>
+                <div th:if="${report != null}"><dt>Daily total with request</dt><dd th:text="|${@ui.money(report.dailyTotal)} / ${@ui.money(report.dailyLimit)}|"></dd></div>
+                <div th:if="${report != null}"><dt>Monthly total with request</dt><dd th:text="|${@ui.money(report.monthlyTotal)} / ${@ui.money(report.monthlyLimit)}|"></dd></div>
+            </dl>
+            <div th:if="${report != null}" class="detail-block"><h3>Findings</h3><p class="mb-0" th:text="${report.reasons}"></p></div>
+            <div th:unless="${report != null}" class="detail-block">
+                <h3>Screening pending</h3><p class="mb-0">A report is generated when Claims / Finance initiates approval for a verified payout.</p>
+            </div>
+        </div>
+    </section>
+</main>
+</html>
